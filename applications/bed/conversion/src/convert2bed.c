@@ -2146,7 +2146,7 @@ c2b_line_convert_gff_to_bed_unsorted(char** dest, ssize_t* dest_size, ssize_t* d
             havana_transcript_value_defined = kTrue;
         }
         ccdsid_str = strstr(kv_tok, c2b_gff_ccdsid_prefix);
-        if (ccdsid_str) {
+        if (ccdsid_str == kv_tok) {
             if (c2b_globals.gff->attribute_key_for_id == CCDSID_GFF_ATTRIBUTE_KEY) {
                 c2b_gff_copy_attribute_to_id(kv_tok, c2b_gff_ccdsid_prefix);
             }

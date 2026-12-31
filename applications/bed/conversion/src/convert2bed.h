@@ -201,7 +201,7 @@ const char* c2b_gff_exon_id_prefix = "exon_id=";
 const char* c2b_gff_exon_number_prefix = "exon_number=";
 const char* c2b_gff_havana_gene_prefix = "havana_gene=";
 const char* c2b_gff_havana_transcript_prefix = "havana_transcript=";
-const char* c2b_gff_ccdsid_prefix = "ccdsis=";
+const char* c2b_gff_ccdsid_prefix = "ccdsid=";
 const char* c2b_gff_protein_id_prefix = "protein_id=";
 const char* c2b_gff_ont_prefix = "ont=";
 const char* c2b_gff_hgnc_id_prefix = "hgnc_id=";
