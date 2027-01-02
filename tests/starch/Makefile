@@ -21,7 +21,7 @@ all:
 	@echo "Testing binary group [$(APPGROUP)] and build type [$(BUILDTYPE)]"
 	@$(MAKE) tests
 
-tests: unstarch starch_api starch
+tests: unstarch starch_api starch starchstrip
 	@echo "Removing [$(TMP)]"
 	@rm -rf $(TMP)
 
@@ -103,7 +103,19 @@ starchcat_disjoint_chrs:
 	@diff <($(UNSTARCH) $(TMP)/001.starchcat.disjoint_chrs.chr1andChr2.001.observed) <($(UNSTARCH) $(DATA)/001.starchcat.disjoint_chrs.chr1andChr2.001.expected) || (printf " ...failed!\n" && exit 1)
 	@printf " ...passed!\n"
 	
-starchstrip: starchstrip_prep
+starchstrip: starchstrip_prep starchstrip_exclude
+
+starchstrip_exclude:
+	@printf 'A\t4\t6\nB\t7\t9\nC\t8\t10\n' > $(TMP)/strip.input
+	@$(STARCH) --bzip2 $(TMP)/strip.input > $(TMP)/strip.starch
+# Skipping A must advance the input offset to B.
+	@$(STARCHSTRIP) --exclude A $(TMP)/strip.starch > $(TMP)/strip.bc.starch
+	@$(UNSTARCH) $(TMP)/strip.bc.starch > $(TMP)/strip.bc.observed
+	@printf 'B\t7\t9\nC\t8\t10\n' | diff - $(TMP)/strip.bc.observed
+# Copying A must not advance the exclusion list past B.
+	@$(STARCHSTRIP) --exclude B,C $(TMP)/strip.starch > $(TMP)/strip.a.starch
+	@$(UNSTARCH) $(TMP)/strip.a.starch > $(TMP)/strip.a.observed
+	@printf 'A\t4\t6\n' | diff - $(TMP)/strip.a.observed
 
 starchstrip_prep:
 	@[ -f $(STARCHSTRIP) ] || echo "Missing binary [$(STARCHSTRIP)] for build type [$(BUILDTYPE)]"
