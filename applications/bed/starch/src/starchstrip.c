@@ -193,10 +193,12 @@ STARCHSTRIP_write_chromosome_streams(FILE* os)
 #else
         for (iter = starchstrip_globals.archive_records; iter != NULL; iter = iter->next) {
 #endif
-            if ((starchstrip_globals.exclusion_flag) && (strcmp(iter->chromosome, starchstrip_globals.chromosomes_to_process[chr_to_process_idx]) == 0)) {
-                continue;
+            const Boolean matched = chr_to_process_idx < starchstrip_globals.chromosomes_to_process_num &&
+                                    strcmp(iter->chromosome, starchstrip_globals.chromosomes_to_process[chr_to_process_idx]) == 0;
+            if (matched) {
+                chr_to_process_idx++;
             }
-            if (((starchstrip_globals.inclusion_flag) && (strcmp(iter->chromosome, starchstrip_globals.chromosomes_to_process[chr_to_process_idx]) == 0)) || ((starchstrip_globals.exclusion_flag) && (strcmp(iter->chromosome, starchstrip_globals.chromosomes_to_process[chr_to_process_idx]) != 0)) ) {
+            if ((starchstrip_globals.inclusion_flag && matched) || (starchstrip_globals.exclusion_flag && !matched)) {
 #ifdef __cplusplus
                 fseeko(starchstrip_globals.archive_fp, static_cast<off_t>( start_offset ), SEEK_SET);
 #else
@@ -293,11 +295,6 @@ STARCHSTRIP_write_chromosome_streams(FILE* os)
 #endif
                 // increment records
                 records_added++;
-
-                // increment query chromosome within bounds
-                if (chr_to_process_idx < (starchstrip_globals.chromosomes_to_process_num - 1)) {
-                    chr_to_process_idx++;
-                }
             }
             start_offset += iter->size;
         }
